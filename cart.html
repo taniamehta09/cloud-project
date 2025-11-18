@@ -1,0 +1,62 @@
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function loadCart() {
+    let table = document.getElementById("cartTable");
+    table.innerHTML = "";
+    let grandTotal = 0;
+
+    cart.forEach((item, index) => {
+        let total = item.price * item.qty;  // item ka total
+        grandTotal += total;               // final sum
+
+        table.innerHTML += `
+            <tr>
+                <td>${item.name}</td>
+                <td>₹${item.price}</td>
+                <td>
+                    <button onclick="decreaseQty(${index})">-</button>
+                    ${item.qty}
+                    <button onclick="increaseQty(${index})">+</button>
+                </td>
+                <td>₹${total}</td>
+                <td><button onclick="removeItem(${index})" class="remove-btn">X</button></td>
+            </tr>
+        `;
+    });
+    document.getElementById("grandTotal").innerText = grandTotal;
+}
+function increaseQty(i) {
+    cart[i].qty++;
+    save();
+}
+function decreaseQty(i) {
+    if (cart[i].qty > 1) cart[i].qty--;
+    else cart.splice(i, 1);  
+    save();
+}
+function removeItem(i) {
+    cart.splice(i, 1);
+    save();
+}
+function save() {
+    localStorage.setItem("cart", JSON.stringify(cart));
+    loadCart();
+}
+function placeOrder() {
+    let total = document.getElementById("grandTotal").innerText;
+    if (total == 0) {
+        alert("Your cart is empty!");
+        return;
+    }
+    alert("🎉 Your total payment is ₹" + total + " \nOrder placed successfully!");
+    cart = [];
+    save();
+}
+function cancelOrder() {
+    cart = [];
+    save();
+    alert("❌ Order cancelled!");
+}
+loadCart();
+</script>
